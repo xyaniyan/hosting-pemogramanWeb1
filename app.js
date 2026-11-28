@@ -1,40 +1,40 @@
-function forexDesk() {
+function cryptoDesk() {
     const initialPairs = [
         {
-            pair: "EUR/USD", label: "Euro / US Dollar", group: "MAJOR",
-            decimals: 5, pipSize: 0.0001, spreadPips: 1.2,
-            openMid: 1.08420, mid: 1.08465,
-            history: [1.08420, 1.08432, 1.08415, 1.08448, 1.08460, 1.08452, 1.08475, 1.08465]
+            pair: "BTC/USDT", label: "Bitcoin / Tether", group: "MAJOR",
+            decimals: 2, pipSize: 1.0, spreadPips: 0.5,
+            openMid: 67420.50, mid: 67518.20,
+            history: [67420.50, 67455.20, 67430.80, 67488.50, 67502.10, 67495.40, 67530.80, 67518.20]
         },
         {
-            pair: "GBP/USD", label: "British Pound / US Dollar", group: "MAJOR",
-            decimals: 5, pipSize: 0.0001, spreadPips: 1.5,
-            openMid: 1.27150, mid: 1.27110,
-            history: [1.27150, 1.27138, 1.27162, 1.27125, 1.27105, 1.27120, 1.27098, 1.27110]
+            pair: "ETH/USDT", label: "Ethereum / Tether", group: "MAJOR",
+            decimals: 2, pipSize: 0.1, spreadPips: 0.3,
+            openMid: 3512.40, mid: 3538.10,
+            history: [3512.40, 3518.20, 3515.60, 3524.80, 3530.50, 3528.10, 3540.20, 3538.10]
         },
         {
-            pair: "USD/JPY", label: "US Dollar / Japanese Yen", group: "MAJOR",
-            decimals: 3, pipSize: 0.01, spreadPips: 1.1,
-            openMid: 154.280, mid: 154.440,
-            history: [154.280, 154.320, 154.290, 154.360, 154.410, 154.390, 154.470, 154.440]
+            pair: "SOL/USDT", label: "Solana / Tether", group: "MAJOR",
+            decimals: 2, pipSize: 0.01, spreadPips: 0.1,
+            openMid: 148.50, mid: 151.20,
+            history: [148.50, 148.90, 148.70, 149.60, 150.20, 150.10, 151.00, 151.20]
         },
         {
-            pair: "USD/CHF", label: "US Dollar / Swiss Franc", group: "MAJOR",
-            decimals: 5, pipSize: 0.0001, spreadPips: 1.4,
-            openMid: 0.88210, mid: 0.88185,
-            history: [0.88210, 0.88202, 0.88218, 0.88195, 0.88180, 0.88190, 0.88175, 0.88185]
+            pair: "BNB/USDT", label: "BNB / Tether", group: "ALT",
+            decimals: 2, pipSize: 0.01, spreadPips: 0.2,
+            openMid: 578.30, mid: 582.10,
+            history: [578.30, 578.90, 578.50, 579.80, 580.50, 580.20, 581.80, 582.10]
         },
         {
-            pair: "EUR/JPY", label: "Euro / Japanese Yen", group: "CROSS",
-            decimals: 3, pipSize: 0.01, spreadPips: 1.8,
-            openMid: 167.310, mid: 167.520,
-            history: [167.310, 167.350, 167.330, 167.420, 167.480, 167.460, 167.550, 167.520]
+            pair: "XRP/USDT", label: "Ripple / Tether", group: "ALT",
+            decimals: 4, pipSize: 0.0001, spreadPips: 2,
+            openMid: 0.5210, mid: 0.5245,
+            history: [0.5210, 0.5218, 0.5215, 0.5225, 0.5232, 0.5230, 0.5242, 0.5245]
         },
         {
-            pair: "AUD/JPY", label: "Australian Dollar / Japanese Yen", group: "CROSS",
-            decimals: 3, pipSize: 0.01, spreadPips: 2.0,
-            openMid: 101.640, mid: 101.510,
-            history: [101.640, 101.610, 101.650, 101.580, 101.540, 101.560, 101.490, 101.510]
+            pair: "ADA/USDT", label: "Cardano / Tether", group: "ALT",
+            decimals: 4, pipSize: 0.0001, spreadPips: 2,
+            openMid: 0.4520, mid: 0.4498,
+            history: [0.4520, 0.4515, 0.4518, 0.4510, 0.4505, 0.4508, 0.4500, 0.4498]
         }
     ];
 
@@ -51,17 +51,16 @@ function forexDesk() {
     }
 
     return {
-        fxTheme: "paper",
+        cryptoTheme: "phosphor",
         pairs: cloneInitialPairs(),
         pairGroup: "ALL",
-        activePair: "EUR/USD",
+        activePair: "BTC/USDT",
         streaming: true,
         balance: 10000,
         lotSize: 0.10,
         positions: [],
         tradeNote: "",
         wibTime: "WIB 00:00:00",
-        activeSession: "LONDON / NY OVERLAP",
 
         init() {
             this.updateClock();
@@ -78,21 +77,18 @@ function forexDesk() {
             return this.pairs.find(p => p.pair === this.activePair) || this.pairs[0];
         },
 
-        get wibClock() {
-            return this.wibTime.replace(/^WIB\s+/, "");
-        },
+        get wibClock() { return this.wibTime.replace(/^WIB\s+/, ""); },
 
         get dateStr() {
             const now = new Date();
             return new Intl.DateTimeFormat("en-GB", {
                 day: "2-digit", month: "short", year: "numeric"
-            }).format(now).toUpperCase().replace(/\s+/g, " ");
+            }).format(now).toUpperCase();
         },
 
         get estimatedPipValue() {
             const lots = Math.max(0.01, Number(this.lotSize) || 0.01);
-            const basePerStandardLot = this.currentPair.pair.endsWith("/JPY") ? 6.5 : 10;
-            return lots * basePerStandardLot;
+            return lots * 1; // $1 per pip per 1.0 lot
         },
 
         get requiredMargin() {
@@ -104,45 +100,33 @@ function forexDesk() {
             return this.positions.reduce((sum, pos) => sum + this.calcPositionPnl(pos), 0);
         },
 
-        // Chart scale shared between polyline and open-line
         _chartScale() {
             const p = this.currentPair;
-            const pts = p.history;
-            const allVals = [p.openMid, ...pts];
+            const allVals = [p.openMid, ...p.history];
             const min = Math.min(...allVals);
             const max = Math.max(...allVals);
             const span = max - min || p.pipSize;
-            const w = 500;
             const h = 120;
             const yFor = val => h - ((val - min) / span) * (h - 20) + 10;
-            return { w, h, yFor };
+            return { yFor };
         },
 
         get linePoints() {
             const pts = this.currentPair.history;
-            const { w, yFor } = this._chartScale();
+            const { yFor } = this._chartScale();
             return pts.map((val, idx) => {
-                const x = (idx / (pts.length - 1)) * w;
+                const x = (idx / (pts.length - 1)) * 500;
                 return `${x.toFixed(1)},${yFor(val).toFixed(1)}`;
             }).join(" ");
         },
 
-        get areaPoints() {
-            return `0,140 ${this.linePoints} 500,140`;
-        },
+        get areaPoints() { return `0,140 ${this.linePoints} 500,140`; },
 
-        get openLineY() {
-            return this._chartScale().yFor(this.currentPair.openMid).toFixed(1);
-        },
+        get openLineY() { return this._chartScale().yFor(this.currentPair.openMid).toFixed(1); },
 
-        selectPair(code) {
-            this.activePair = code;
-            this.tradeNote = "";
-        },
+        selectPair(code) { this.activePair = code; this.tradeNote = ""; },
 
-        formatRate(item, val) {
-            return Number(val).toFixed(item.decimals);
-        },
+        formatRate(item, val) { return Number(val).toFixed(item.decimals); },
 
         formatUsd(val) {
             const sign = val < 0 ? "-" : "";
@@ -171,30 +155,27 @@ function forexDesk() {
             const lots = Math.max(0.01, Number(this.lotSize) || 0.01);
             const margin = lots * 1000;
             if (margin > this.balance) {
-                this.tradeNote = "Margin tidak cukup untuk ukuran lot tersebut.";
+                this.tradeNote = "// margin tidak cukup untuk ukuran lot tersebut.";
                 return;
             }
             const p = this.currentPair;
             const entryPrice = side === "BUY" ? p.ask : p.bid;
-            const pipValue = p.pair.endsWith("/JPY") ? lots * 6.5 : lots * 10;
+            const pipValue = lots * 1;
 
             this.balance -= margin;
             this.positions.unshift({
                 id: Date.now() + Math.random(),
-                pair: p.pair,
-                side, lot: lots, entryPrice, margin,
+                pair: p.pair, side, lot: lots, entryPrice, margin,
                 pipSize: p.pipSize, pipValue
             });
-            this.tradeNote = `Posisi ${side} ${lots.toFixed(2)} lot ${p.pair} dibuka @ ${entryPrice}.`;
+            this.tradeNote = `// ${side} ${lots.toFixed(2)} lot ${p.pair} opened @ ${entryPrice}.`;
         },
 
         calcPositionPnl(pos) {
             const p = this.pairs.find(x => x.pair === pos.pair);
             if (!p) return 0;
             const exitPrice = pos.side === "BUY" ? p.bid : p.ask;
-            const rawDiff = pos.side === "BUY"
-                ? (exitPrice - pos.entryPrice)
-                : (pos.entryPrice - exitPrice);
+            const rawDiff = pos.side === "BUY" ? (exitPrice - pos.entryPrice) : (pos.entryPrice - exitPrice);
             return (rawDiff / pos.pipSize) * pos.pipValue;
         },
 
@@ -205,7 +186,7 @@ function forexDesk() {
             const pnl = this.calcPositionPnl(pos);
             this.balance += pos.margin + pnl;
             this.positions.splice(idx, 1);
-            this.tradeNote = `Posisi ${pos.pair} ditutup (${pnl >= 0 ? "+" : ""}${this.formatUsd(pnl)}).`;
+            this.tradeNote = `// ${pos.pair} closed (${pnl >= 0 ? "+" : ""}${this.formatUsd(pnl)}).`;
         },
 
         resetDesk() {
@@ -213,27 +194,18 @@ function forexDesk() {
             this.balance = 10000;
             this.lotSize = 0.10;
             this.positions = [];
-            this.tradeNote = "Akun simulasi direset ke $10,000.00.";
+            this.tradeNote = "// simulasi direset ke $10,000.00.";
         },
 
-        toggleTheme() {
-            this.fxTheme = this.fxTheme === "paper" ? "ink" : "paper";
-        },
+        toggleTheme() { this.cryptoTheme = this.cryptoTheme === "phosphor" ? "amber" : "phosphor"; },
 
         updateClock() {
             const now = new Date();
             const wib = new Intl.DateTimeFormat("id-ID", {
                 timeZone: "Asia/Jakarta",
-                hour: "2-digit", minute: "2-digit", second: "2-digit",
-                hour12: false
+                hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
             }).format(now).replaceAll(".", ":");
             this.wibTime = `WIB ${wib}`;
-
-            const hour = Number(wib.slice(0, 2));
-            if (hour >= 7 && hour < 15) this.activeSession = "TOKYO / ASIA";
-            else if (hour >= 15 && hour < 19) this.activeSession = "LONDON OPEN";
-            else if (hour >= 19 || hour < 4) this.activeSession = "LONDON / NY OVERLAP";
-            else this.activeSession = "SYDNEY / QUIET";
         }
     };
 }

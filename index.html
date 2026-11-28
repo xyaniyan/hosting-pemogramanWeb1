@@ -1,27 +1,33 @@
 <!DOCTYPE html>
-<html lang="id" x-data="forexDesk()" :data-fx-theme="fxTheme">
+<html lang="id" x-data="cryptoDesk()" :data-theme="cryptoTheme">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulasi Forex — FX // DESK</title>
+    <title>CRYPTO // DESK — Simulasi Spot Terminal</title>
     <meta name="description"
-        content="Simulasi forex interaktif: pantau pergerakan pip, kurs bid/ask, dan simulasi posisi lot. Edukasi, bukan saran investasi.">
+        content="Terminal simulasi crypto spot: pantau pergerakan tick, bid/ask, dan posisi lot. Edukasi.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
     <script src="app.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+
+    <style>
+        [x-cloak] {
+            display: none !important
+        }
+    </style>
 </head>
 
 <body>
 
-    <!-- SCROLLING TICKER -->
+    <!-- TICKER -->
     <div class="ticker" aria-hidden="true">
         <div class="ticker-track">
             <div class="ticker-content">
@@ -51,49 +57,54 @@
         </div>
     </div>
 
-    <!-- MASTHEAD -->
-    <header class="masthead">
-        <div class="masthead-meta">
-            <span class="meta-item">FX // DESK</span>
-            <span class="meta-item barcode" aria-hidden="true"></span>
-            <span class="meta-item" x-text="dateStr"></span>
+    <!-- HEADER / BOOT -->
+    <header class="head">
+        <div class="boot-line mono">
+            <span class="prompt">root@crypto-desk:~$</span>
+            <span class="cmd">./init --stream --session=wib --network=mainnet</span>
+            <span class="cursor">▊</span>
         </div>
 
-        <h1 class="masthead-title" aria-label="Simulasi Forex">
-            <span class="line">SIMULASI</span>
-            <span class="line">FOREX<span class="stop" aria-hidden="true"></span></span>
+        <div class="head-meta mono">
+            <span class="meta-tag"><span class="brk">[</span>CRYPTO<span class="brk">]</span></span>
+            <span class="meta-tag"><span class="brk">[</span>DESK<span class="brk">]</span></span>
+            <span class="meta-tag dim" x-text="dateStr"></span>
+        </div>
+
+        <h1 class="head-title" x-cloak>
+            <span class="title-text">CRYPTO<span class="title-slash">//</span>DESK</span>
+            <span class="title-cursor">▊</span>
         </h1>
 
-        <div class="masthead-strap">
-            <p class="masthead-desc">
-                Terminal edukasi untuk memantau <em>currency pairs</em>, <em>pip movement</em>,
-                dan mensimulasikan posisi lot — tanpa risiko dana nyata.
+        <div class="head-strap">
+            <p class="head-desc">
+                Terminal edukasi untuk memantau <em>crypto pairs</em>, pergerakan <em>tick</em>,
+                dan simulasi posisi spot — tanpa risiko dana nyata.
             </p>
-            <div class="masthead-actions">
-                <button @click="streaming = !streaming" class="btn-txt" type="button">
+            <div class="head-actions">
+                <button @click="streaming = !streaming" class="btn-term" type="button">
                     <span class="dot" :class="{ paused: !streaming }"></span>
-                    <span x-text="streaming ? 'STREAM LIVE' : 'PAUSED'"></span>
+                    <span x-text="streaming ? 'STREAM' : 'PAUSE'"></span>
                 </button>
-                <button @click="toggleTheme()" class="btn-txt" type="button">
-                    <span x-text="fxTheme === 'paper' ? '◐ INK MODE' : '◑ PAPER MODE'"></span>
-                </button>
+                <button @click="toggleTheme()" class="btn-term" type="button"
+                    x-text="cryptoTheme === 'phosphor' ? '◐ AMBER' : '◑ PHOSPHOR'"></button>
             </div>
         </div>
     </header>
 
-    <!-- STATUS STRIP -->
-    <div class="status-strip">
+    <!-- STATUS -->
+    <div class="status-strip" x-cloak>
         <div class="status-cell">
-            <span class="label">SESSION</span>
-            <span class="value" x-text="activeSession"></span>
+            <span class="label">NETWORK</span>
+            <span class="value mono"><span class="ok">[ OK ]</span> MAINNET</span>
         </div>
         <div class="status-cell">
             <span class="label">WAKTU / WIB</span>
             <span class="value mono" x-text="wibClock"></span>
         </div>
         <div class="status-cell">
-            <span class="label">MARGIN BALANCE</span>
-            <span class="value mono" x-text="formatUsd(balance)"></span>
+            <span class="label">PORTFOLIO</span>
+            <span class="value mono glow" x-text="formatUsd(balance)"></span>
         </div>
         <div class="status-cell">
             <span class="label">FLOATING P&amp;L</span>
@@ -103,13 +114,12 @@
     </div>
 
     <!-- WORKSPACE -->
-    <main class="workspace">
-        <!-- LEFT: INSTRUMENTS -->
+    <main class="workspace" x-cloak>
         <section class="pairs-panel">
             <div class="panel-head">
                 <div class="panel-label">▸ INSTRUMENTS</div>
                 <div class="filters">
-                    <template x-for="grp in ['ALL', 'MAJOR', 'CROSS']" :key="grp">
+                    <template x-for="grp in ['ALL', 'MAJOR', 'ALT']" :key="grp">
                         <button @click="pairGroup = grp" class="btn-tab" type="button"
                             :class="{ active: pairGroup === grp }" x-text="grp"></button>
                     </template>
@@ -128,18 +138,17 @@
                         <div class="pair-row-rate">
                             <span class="rate mono" x-text="formatRate(item, item.ask)"></span>
                             <span class="change" :class="item.changePips >= 0 ? 'is-up' : 'is-down'"
-                                x-text="`${item.changePips >= 0 ? '▲' : '▼'} ${Math.abs(item.changePips).toFixed(1)} pip`"></span>
+                                x-text="`${item.changePips >= 0 ? '▲' : '▼'} ${Math.abs(item.changePips).toFixed(1)}`"></span>
                         </div>
                     </button>
                 </template>
             </div>
         </section>
 
-        <!-- RIGHT: DESK -->
         <section class="desk-panel">
             <div class="active-pair-head">
                 <div class="active-pair-code">
-                    <span class="mono" x-text="currentPair.pair"></span>
+                    <span class="mono glow" x-text="currentPair.pair"></span>
                     <span class="active-pair-label" x-text="currentPair.label"></span>
                 </div>
                 <div class="bidask">
@@ -153,12 +162,11 @@
                     </div>
                     <div class="bidask-cell">
                         <span class="label">SPREAD</span>
-                        <span class="value mono" x-text="`${currentPair.spreadPips} pip`"></span>
+                        <span class="value mono" x-text="`${currentPair.spreadPips}`"></span>
                     </div>
                 </div>
             </div>
 
-            <!-- CHART -->
             <div class="chart-wrap">
                 <div class="chart-head">
                     <span>▸ TICK CURVE</span>
@@ -174,14 +182,14 @@
                     <line x1="300" y1="0" x2="300" y2="140" class="chart-grid" />
                     <line x1="400" y1="0" x2="400" y2="140" class="chart-grid" />
                     <defs>
-                        <linearGradient id="fxAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%"
-                                :style="`stop-color: ${currentPair.changePips >= 0 ? 'var(--up)' : 'var(--down)'}; stop-opacity: 0.2`" />
+                                :style="`stop-color: ${currentPair.changePips >= 0 ? 'var(--up)' : 'var(--down)'}; stop-opacity: 0.25`" />
                             <stop offset="100%"
                                 :style="`stop-color: ${currentPair.changePips >= 0 ? 'var(--up)' : 'var(--down)'}; stop-opacity: 0`" />
                         </linearGradient>
                     </defs>
-                    <polygon :points="areaPoints" fill="url(#fxAreaGrad)" />
+                    <polygon :points="areaPoints" fill="url(#areaGrad)" />
                     <line x1="0" :y1="openLineY" x2="500" :y2="openLineY" class="chart-open" />
                     <polyline fill="none"
                         :style="`stroke: ${currentPair.changePips >= 0 ? 'var(--up)' : 'var(--down)'}`"
@@ -189,7 +197,6 @@
                 </svg>
             </div>
 
-            <!-- TICKET -->
             <div class="ticket">
                 <div class="ticket-head">
                     <span>▸ EXECUTION TICKET</span>
@@ -201,10 +208,10 @@
                         <div class="lot-input">
                             <button class="lot-btn" type="button"
                                 @click="lotSize = Math.max(0.01, Number((lotSize - 0.05).toFixed(2)))">−</button>
-                            <input id="lot-input" type="number" min="0.01" max="5" step="0.01" x-model.number="lotSize"
+                            <input id="lot-input" type="number" min="0.01" max="10" step="0.01" x-model.number="lotSize"
                                 class="lot-field mono">
                             <button class="lot-btn" type="button"
-                                @click="lotSize = Math.min(5, Number((lotSize + 0.05).toFixed(2)))">+</button>
+                                @click="lotSize = Math.min(10, Number((lotSize + 0.05).toFixed(2)))">+</button>
                         </div>
                     </div>
                     <div class="margin-readout">
@@ -225,17 +232,14 @@
                 <div class="trade-note mono" x-show="tradeNote" x-text="tradeNote"></div>
             </div>
 
-            <!-- POSITIONS -->
             <div class="positions">
                 <div class="positions-head">
                     <span x-text="`▸ OPEN POSITIONS (${positions.length})`"></span>
-                    <button @click="resetDesk()" class="btn-link" type="button">RESET DESK</button>
+                    <button @click="resetDesk()" class="btn-link" type="button">RESET</button>
                 </div>
-
                 <template x-if="positions.length === 0">
-                    <div class="positions-empty mono">Belum ada posisi terbuka. Eksekusi tiket di atas.</div>
+                    <div class="positions-empty mono">// no open positions. execute a ticket above.</div>
                 </template>
-
                 <template x-for="pos in positions" :key="pos.id">
                     <div class="pos-row">
                         <div class="pos-info">
@@ -256,29 +260,28 @@
         </section>
     </main>
 
-    <!-- FOOTER -->
     <footer class="footer">
         <div class="footer-grid">
             <div>
                 <div class="footer-label">PUBLIKASI</div>
-                <div class="footer-value">SIMULASI FOREX</div>
+                <div class="footer-value">CRYPTO // DESK</div>
             </div>
             <div>
                 <div class="footer-label">KLASIFIKASI</div>
-                <div class="footer-value">EDUKASI · NON-KOMERSIAL</div>
+                <div class="footer-value">EDUKASI · SIMULASI</div>
             </div>
             <div>
                 <div class="footer-label">STACK</div>
-                <div class="footer-value">ALPINE.JS · VANILLA CSS</div>
+                <div class="footer-value">ALPINE.JS · VANILLA</div>
             </div>
             <div>
                 <div class="footer-label">EDISI</div>
                 <div class="footer-value" x-text="dateStr"></div>
             </div>
         </div>
-        <div class="footer-bottom">
-            <span>© MMXXIV · SIMULASI FOREX · KURS SIMULATIF · BUKAN SARAN INVESTASI</span>
-            <span class="mono">▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮</span>
+        <div class="footer-bottom mono">
+            <span>© MMXXIV · CRYPTO SIMULATOR · BUKAN SARAN INVESTASI</span>
+            <span>▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮</span>
         </div>
     </footer>
 
