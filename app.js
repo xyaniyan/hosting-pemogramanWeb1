@@ -230,10 +230,10 @@ function forexDesk() {
             this.wibTime = `WIB ${wib}`;
 
             const hour = Number(wib.slice(0, 2));
-            if (hour >= 7 && hour < 15)      this.activeSession = "TOKYO / ASIA";
+            if (hour >= 7 && hour < 15) this.activeSession = "TOKYO / ASIA";
             else if (hour >= 15 && hour < 19) this.activeSession = "LONDON OPEN";
-            else if (hour >= 19 || hour < 4)  this.activeSession = "LONDON / NY OVERLAP";
-            else                              this.activeSession = "SYDNEY / QUIET";
+            else if (hour >= 19 || hour < 4) this.activeSession = "LONDON / NY OVERLAP";
+            else this.activeSession = "SYDNEY / QUIET";
         }
     };
 }

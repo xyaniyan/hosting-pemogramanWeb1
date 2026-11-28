@@ -1,19 +1,24 @@
 <!DOCTYPE html>
 <html lang="id" x-data="forexDesk()" :data-fx-theme="fxTheme">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simulasi Forex — FX // DESK</title>
-    <meta name="description" content="Simulasi forex interaktif: pantau pergerakan pip, kurs bid/ask, dan simulasi posisi lot. Edukasi, bukan saran investasi.">
+    <meta name="description"
+        content="Simulasi forex interaktif: pantau pergerakan pip, kurs bid/ask, dan simulasi posisi lot. Edukasi, bukan saran investasi.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
     <script src="app.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 </head>
+
 <body>
 
     <!-- SCROLLING TICKER -->
@@ -26,7 +31,7 @@
                             <span class="ticker-pair" x-text="p.pair"></span>
                             <span x-text="formatRate(p, p.ask)"></span>
                             <span class="ticker-chg" :class="p.changePips >= 0 ? 'is-up' : 'is-down'"
-                                  x-text="`${p.changePips >= 0 ? '▲' : '▼'}${Math.abs(p.changePips).toFixed(1)}`"></span>
+                                x-text="`${p.changePips >= 0 ? '▲' : '▼'}${Math.abs(p.changePips).toFixed(1)}`"></span>
                         </span>
                     </template>
                 </template>
@@ -38,7 +43,7 @@
                             <span class="ticker-pair" x-text="p.pair"></span>
                             <span x-text="formatRate(p, p.ask)"></span>
                             <span class="ticker-chg" :class="p.changePips >= 0 ? 'is-up' : 'is-down'"
-                                  x-text="`${p.changePips >= 0 ? '▲' : '▼'}${Math.abs(p.changePips).toFixed(1)}`"></span>
+                                x-text="`${p.changePips >= 0 ? '▲' : '▼'}${Math.abs(p.changePips).toFixed(1)}`"></span>
                         </span>
                     </template>
                 </template>
@@ -93,7 +98,7 @@
         <div class="status-cell">
             <span class="label">FLOATING P&amp;L</span>
             <span class="value mono" :class="totalFloatingPnl >= 0 ? 'is-up' : 'is-down'"
-                  x-text="`${totalFloatingPnl >= 0 ? '+' : ''}${formatUsd(totalFloatingPnl)}`"></span>
+                x-text="`${totalFloatingPnl >= 0 ? '+' : ''}${formatUsd(totalFloatingPnl)}`"></span>
         </div>
     </div>
 
@@ -106,7 +111,7 @@
                 <div class="filters">
                     <template x-for="grp in ['ALL', 'MAJOR', 'CROSS']" :key="grp">
                         <button @click="pairGroup = grp" class="btn-tab" type="button"
-                                :class="{ active: pairGroup === grp }" x-text="grp"></button>
+                            :class="{ active: pairGroup === grp }" x-text="grp"></button>
                     </template>
                 </div>
             </div>
@@ -114,7 +119,7 @@
             <div class="pair-list">
                 <template x-for="item in filteredPairs" :key="item.pair">
                     <button class="pair-row" :class="{ selected: activePair === item.pair }"
-                            @click="selectPair(item.pair)" type="button">
+                        @click="selectPair(item.pair)" type="button">
                         <div class="pair-row-head">
                             <span class="pair-code" x-text="item.pair"></span>
                             <span class="pair-group" x-text="item.group"></span>
@@ -123,7 +128,7 @@
                         <div class="pair-row-rate">
                             <span class="rate mono" x-text="formatRate(item, item.ask)"></span>
                             <span class="change" :class="item.changePips >= 0 ? 'is-up' : 'is-down'"
-                                  x-text="`${item.changePips >= 0 ? '▲' : '▼'} ${Math.abs(item.changePips).toFixed(1)} pip`"></span>
+                                x-text="`${item.changePips >= 0 ? '▲' : '▼'} ${Math.abs(item.changePips).toFixed(1)} pip`"></span>
                         </div>
                     </button>
                 </template>
@@ -157,32 +162,30 @@
             <div class="chart-wrap">
                 <div class="chart-head">
                     <span>▸ TICK CURVE</span>
-                    <span class="text-dim" x-text="`PIP ${currentPair.pipSize} · OPEN ${formatRate(currentPair, currentPair.openMid)}`"></span>
+                    <span class="text-dim"
+                        x-text="`PIP ${currentPair.pipSize} · OPEN ${formatRate(currentPair, currentPair.openMid)}`"></span>
                 </div>
                 <svg viewBox="0 0 500 140" class="chart-svg" preserveAspectRatio="none">
-                    <line x1="0" y1="35"  x2="500" y2="35"  class="chart-grid"/>
-                    <line x1="0" y1="70"  x2="500" y2="70"  class="chart-grid"/>
-                    <line x1="0" y1="105" x2="500" y2="105" class="chart-grid"/>
-                    <line x1="100" y1="0" x2="100" y2="140" class="chart-grid"/>
-                    <line x1="200" y1="0" x2="200" y2="140" class="chart-grid"/>
-                    <line x1="300" y1="0" x2="300" y2="140" class="chart-grid"/>
-                    <line x1="400" y1="0" x2="400" y2="140" class="chart-grid"/>
+                    <line x1="0" y1="35" x2="500" y2="35" class="chart-grid" />
+                    <line x1="0" y1="70" x2="500" y2="70" class="chart-grid" />
+                    <line x1="0" y1="105" x2="500" y2="105" class="chart-grid" />
+                    <line x1="100" y1="0" x2="100" y2="140" class="chart-grid" />
+                    <line x1="200" y1="0" x2="200" y2="140" class="chart-grid" />
+                    <line x1="300" y1="0" x2="300" y2="140" class="chart-grid" />
+                    <line x1="400" y1="0" x2="400" y2="140" class="chart-grid" />
                     <defs>
                         <linearGradient id="fxAreaGrad" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%"
-                                  :style="`stop-color: ${currentPair.changePips >= 0 ? 'var(--up)' : 'var(--down)'}; stop-opacity: 0.2`"/>
+                                :style="`stop-color: ${currentPair.changePips >= 0 ? 'var(--up)' : 'var(--down)'}; stop-opacity: 0.2`" />
                             <stop offset="100%"
-                                  :style="`stop-color: ${currentPair.changePips >= 0 ? 'var(--up)' : 'var(--down)'}; stop-opacity: 0`"/>
+                                :style="`stop-color: ${currentPair.changePips >= 0 ? 'var(--up)' : 'var(--down)'}; stop-opacity: 0`" />
                         </linearGradient>
                     </defs>
-                    <polygon :points="areaPoints" fill="url(#fxAreaGrad)"/>
-                    <line x1="0" :y1="openLineY" x2="500" :y2="openLineY" class="chart-open"/>
+                    <polygon :points="areaPoints" fill="url(#fxAreaGrad)" />
+                    <line x1="0" :y1="openLineY" x2="500" :y2="openLineY" class="chart-open" />
                     <polyline fill="none"
-                              :style="`stroke: ${currentPair.changePips >= 0 ? 'var(--up)' : 'var(--down)'}`"
-                              stroke-width="2.25"
-                              stroke-linejoin="round"
-                              stroke-linecap="round"
-                              :points="linePoints"/>
+                        :style="`stroke: ${currentPair.changePips >= 0 ? 'var(--up)' : 'var(--down)'}`"
+                        stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" :points="linePoints" />
                 </svg>
             </div>
 
@@ -197,11 +200,11 @@
                         <label for="lot-input">LOT SIZE</label>
                         <div class="lot-input">
                             <button class="lot-btn" type="button"
-                                    @click="lotSize = Math.max(0.01, Number((lotSize - 0.05).toFixed(2)))">−</button>
-                            <input id="lot-input" type="number" min="0.01" max="5" step="0.01"
-                                   x-model.number="lotSize" class="lot-field mono">
+                                @click="lotSize = Math.max(0.01, Number((lotSize - 0.05).toFixed(2)))">−</button>
+                            <input id="lot-input" type="number" min="0.01" max="5" step="0.01" x-model.number="lotSize"
+                                class="lot-field mono">
                             <button class="lot-btn" type="button"
-                                    @click="lotSize = Math.min(5, Number((lotSize + 0.05).toFixed(2)))">+</button>
+                                @click="lotSize = Math.min(5, Number((lotSize + 0.05).toFixed(2)))">+</button>
                         </div>
                     </div>
                     <div class="margin-readout">
@@ -236,14 +239,15 @@
                 <template x-for="pos in positions" :key="pos.id">
                     <div class="pos-row">
                         <div class="pos-info">
-                            <div class="pos-side" :class="pos.side === 'BUY' ? 'is-up' : 'is-down'"
-                                 x-text="pos.side"></div>
+                            <div class="pos-side" :class="pos.side === 'BUY' ? 'is-up' : 'is-down'" x-text="pos.side">
+                            </div>
                             <div class="pos-pair mono" x-text="`${pos.pair} · ${pos.lot.toFixed(2)} lot`"></div>
                             <div class="pos-entry mono text-dim" x-text="`ENTRY ${pos.entryPrice}`"></div>
                         </div>
                         <div class="pos-pnl">
                             <div class="pnl mono" :class="calcPositionPnl(pos) >= 0 ? 'is-up' : 'is-down'"
-                                 x-text="`${calcPositionPnl(pos) >= 0 ? '+' : ''}${formatUsd(calcPositionPnl(pos))}`"></div>
+                                x-text="`${calcPositionPnl(pos) >= 0 ? '+' : ''}${formatUsd(calcPositionPnl(pos))}`">
+                            </div>
                             <button @click="closePosition(pos.id)" class="btn-close mono" type="button">CLOSE ✕</button>
                         </div>
                     </div>
@@ -279,4 +283,5 @@
     </footer>
 
 </body>
+
 </html>
