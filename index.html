@@ -1,20 +1,23 @@
 <!DOCTYPE html>
-<html lang="id" x-data="cryptoDesk()" :data-theme="cryptoTheme">
+<html lang="id" data-bs-theme="dark" x-data="marketDesk()">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CRYPTO // DESK — Simulasi Spot Terminal</title>
+    <title>Market Desk — Simulasi Saham & Crypto</title>
     <meta name="description"
-        content="Terminal simulasi crypto spot: pantau pergerakan tick, bid/ask, dan posisi lot. Edukasi.">
+        content="Simulator trading saham AS dan crypto. Pantau harga, simulasi posisi, latihan tanpa risiko.">
 
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
+
     <script src="app.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 
@@ -25,263 +28,283 @@
     </style>
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
 
-    <!-- TICKER -->
-    <div class="ticker" aria-hidden="true">
-        <div class="ticker-track">
-            <div class="ticker-content">
-                <template x-for="i in 3" :key="'ta'+i">
-                    <template x-for="p in pairs" :key="'ta'+i+p.pair">
-                        <span class="ticker-item">
-                            <span class="ticker-pair" x-text="p.pair"></span>
-                            <span x-text="formatRate(p, p.ask)"></span>
-                            <span class="ticker-chg" :class="p.changePips >= 0 ? 'is-up' : 'is-down'"
-                                x-text="`${p.changePips >= 0 ? '▲' : '▼'}${Math.abs(p.changePips).toFixed(1)}`"></span>
-                        </span>
-                    </template>
-                </template>
-            </div>
-            <div class="ticker-content">
-                <template x-for="i in 3" :key="'tb'+i">
-                    <template x-for="p in pairs" :key="'tb'+i+p.pair">
-                        <span class="ticker-item">
-                            <span class="ticker-pair" x-text="p.pair"></span>
-                            <span x-text="formatRate(p, p.ask)"></span>
-                            <span class="ticker-chg" :class="p.changePips >= 0 ? 'is-up' : 'is-down'"
-                                x-text="`${p.changePips >= 0 ? '▲' : '▼'}${Math.abs(p.changePips).toFixed(1)}`"></span>
-                        </span>
-                    </template>
-                </template>
-            </div>
-        </div>
-    </div>
-
-    <!-- HEADER / BOOT -->
-    <header class="head">
-        <div class="boot-line mono">
-            <span class="prompt">root@crypto-desk:~$</span>
-            <span class="cmd">./init --stream --session=wib --network=mainnet</span>
-            <span class="cursor">▊</span>
-        </div>
-
-        <div class="head-meta mono">
-            <span class="meta-tag"><span class="brk">[</span>CRYPTO<span class="brk">]</span></span>
-            <span class="meta-tag"><span class="brk">[</span>DESK<span class="brk">]</span></span>
-            <span class="meta-tag dim" x-text="dateStr"></span>
-        </div>
-
-        <h1 class="head-title" x-cloak>
-            <span class="title-text">CRYPTO<span class="title-slash">//</span>DESK</span>
-            <span class="title-cursor">▊</span>
-        </h1>
-
-        <div class="head-strap">
-            <p class="head-desc">
-                Terminal edukasi untuk memantau <em>crypto pairs</em>, pergerakan <em>tick</em>,
-                dan simulasi posisi spot — tanpa risiko dana nyata.
-            </p>
-            <div class="head-actions">
-                <button @click="streaming = !streaming" class="btn-term" type="button">
-                    <span class="dot" :class="{ paused: !streaming }"></span>
-                    <span x-text="streaming ? 'STREAM' : 'PAUSE'"></span>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg border-bottom sticky-top"
+        style="backdrop-filter: blur(12px); background: rgba(var(--bs-body-bg-rgb), 0.85);">
+        <div class="container-xxl">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#">
+                <i class="bi bi-graph-up-arrow brand-icon"></i>
+                <span class="brand-mark">Market</span><span>Desk</span>
+            </a>
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <span class="badge rounded-pill text-bg-secondary d-none d-md-inline-flex align-items-center gap-1">
+                    <span class="live-dot" :class="{ paused: !streaming }"></span>
+                    <span x-text="streaming ? 'LIVE' : 'PAUSED'"></span>
+                </span>
+                <span class="small text-secondary font-monospace d-none d-lg-inline" x-text="wibClock"></span>
+                <button class="btn btn-sm btn-outline-secondary" @click="streaming = !streaming" type="button">
+                    <i class="bi" :class="streaming ? 'bi-pause-fill' : 'bi-play-fill'"></i>
                 </button>
-                <button @click="toggleTheme()" class="btn-term" type="button"
-                    x-text="cryptoTheme === 'phosphor' ? '◐ AMBER' : '◑ PHOSPHOR'"></button>
+                <button class="btn btn-sm btn-outline-secondary" @click="toggleTheme()" type="button">
+                    <i class="bi" :class="theme === 'dark' ? 'bi-sun' : 'bi-moon-stars'"></i>
+                </button>
             </div>
         </div>
-    </header>
+    </nav>
 
-    <!-- STATUS -->
-    <div class="status-strip" x-cloak>
-        <div class="status-cell">
-            <span class="label">NETWORK</span>
-            <span class="value mono"><span class="ok">[ OK ]</span> MAINNET</span>
-        </div>
-        <div class="status-cell">
-            <span class="label">WAKTU / WIB</span>
-            <span class="value mono" x-text="wibClock"></span>
-        </div>
-        <div class="status-cell">
-            <span class="label">PORTFOLIO</span>
-            <span class="value mono glow" x-text="formatUsd(balance)"></span>
-        </div>
-        <div class="status-cell">
-            <span class="label">FLOATING P&amp;L</span>
-            <span class="value mono" :class="totalFloatingPnl >= 0 ? 'is-up' : 'is-down'"
-                x-text="`${totalFloatingPnl >= 0 ? '+' : ''}${formatUsd(totalFloatingPnl)}`"></span>
-        </div>
-    </div>
+    <!-- MAIN -->
+    <main class="container-xxl py-4 flex-grow-1">
 
-    <!-- WORKSPACE -->
-    <main class="workspace" x-cloak>
-        <section class="pairs-panel">
-            <div class="panel-head">
-                <div class="panel-label">▸ INSTRUMENTS</div>
-                <div class="filters">
-                    <template x-for="grp in ['ALL', 'MAJOR', 'ALT']" :key="grp">
-                        <button @click="pairGroup = grp" class="btn-tab" type="button"
-                            :class="{ active: pairGroup === grp }" x-text="grp"></button>
+        <!-- HERO STATS -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="small text-secondary text-uppercase fw-semibold">Saldo</div>
+                        <div class="fs-3 fw-bold font-monospace mt-1" x-text="formatUsd(balance)"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="small text-secondary text-uppercase fw-semibold">Floating P&amp;L</div>
+                        <div class="fs-3 fw-bold font-monospace mt-1"
+                            :class="totalPnl >= 0 ? 'text-success' : 'text-danger'"
+                            x-text="`${totalPnl >= 0 ? '+' : ''}${formatUsd(totalPnl)}`"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="small text-secondary text-uppercase fw-semibold">Posisi Terbuka</div>
+                        <div class="fs-3 fw-bold font-monospace mt-1">
+                            <span x-text="positions.length"></span>
+                            <span class="fs-6 text-secondary ms-1">posisi</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- WATCHLIST -->
+            <aside class="col-lg-4">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center gap-2">
+                        <span class="fw-semibold"><i class="bi bi-list-ul me-1"></i> Instrumen</span>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button class="btn btn-outline-primary" :class="{ active: assetFilter === 'all' }"
+                                @click="assetFilter = 'all'" type="button">Semua</button>
+                            <button class="btn btn-outline-primary" :class="{ active: assetFilter === 'stock' }"
+                                @click="assetFilter = 'stock'" type="button">Saham</button>
+                            <button class="btn btn-outline-primary" :class="{ active: assetFilter === 'crypto' }"
+                                @click="assetFilter = 'crypto'" type="button">Crypto</button>
+                        </div>
+                    </div>
+                    <div class="list-group list-group-flush watchlist">
+                        <template x-for="item in filteredInstruments" :key="item.symbol">
+                            <button
+                                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2 py-3"
+                                :class="{ active: activeSymbol === item.symbol }" @click="selectInstrument(item.symbol)"
+                                type="button">
+                                <div class="min-w-0">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <span class="fw-bold font-monospace" x-text="item.symbol"></span>
+                                        <span class="badge text-bg-secondary fw-normal" style="font-size: .65rem;"
+                                            x-text="item.class === 'stock' ? 'SAHAM' : 'CRYPTO'"></span>
+                                    </div>
+                                    <small class="text-secondary" x-text="item.name"></small>
+                                </div>
+                                <div class="text-end flex-shrink-0">
+                                    <div class="font-monospace fw-semibold" x-text="formatPrice(item, item.ask)"></div>
+                                    <small class="font-monospace"
+                                        :class="item.pct >= 0 ? 'text-success' : 'text-danger'"
+                                        x-text="`${item.pct >= 0 ? '+' : ''}${item.pct.toFixed(2)}%`"></small>
+                                </div>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- TRADING PANEL -->
+            <section class="col-lg-8">
+
+                <!-- CHART -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-bold font-monospace fs-5" x-text="current.symbol"></span>
+                            <span class="badge text-bg-secondary fw-normal" x-text="current.name"></span>
+                        </div>
+                        <div class="d-flex gap-3 font-monospace small">
+                            <span>BID <strong x-text="formatPrice(current, current.bid)"></strong></span>
+                            <span>ASK <strong x-text="formatPrice(current, current.ask)"></strong></span>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <svg viewBox="0 0 500 120" class="chart-svg" preserveAspectRatio="none">
+                            <line x1="0" y1="30" x2="500" y2="30" class="chart-grid" />
+                            <line x1="0" y1="60" x2="500" y2="60" class="chart-grid" />
+                            <line x1="0" y1="90" x2="500" y2="90" class="chart-grid" />
+                            <line x1="125" y1="0" x2="125" y2="120" class="chart-grid" />
+                            <line x1="250" y1="0" x2="250" y2="120" class="chart-grid" />
+                            <line x1="375" y1="0" x2="375" y2="120" class="chart-grid" />
+                            <defs>
+                                <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%"
+                                        :style="`stop-color: ${current.pct >= 0 ? 'var(--up)' : 'var(--down)'}; stop-opacity: 0.25`" />
+                                    <stop offset="100%"
+                                        :style="`stop-color: ${current.pct >= 0 ? 'var(--up)' : 'var(--down)'}; stop-opacity: 0`" />
+                                </linearGradient>
+                            </defs>
+                            <polygon :points="areaPoints" fill="url(#areaGrad)" />
+                            <line x1="0" :y1="openLineY" x2="500" :y2="openLineY" class="chart-open" />
+                            <polyline fill="none" :style="`stroke: ${current.pct >= 0 ? 'var(--up)' : 'var(--down)'}`"
+                                stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"
+                                :points="linePoints" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- ORDER TICKET -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold"><i class="bi bi-ticket-perforated me-1"></i> Order Ticket</span>
+                        <span class="badge text-bg-secondary font-monospace"
+                            x-text="`${current.class === 'stock' ? '10x' : '10x'} leverage`"></span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3 align-items-end mb-3">
+                            <div class="col-sm-6">
+                                <label class="form-label small text-secondary text-uppercase fw-semibold mb-1">
+                                    Quantity <span x-text="current.class === 'stock' ? '(lembar)' : '(koin)'"></span>
+                                </label>
+                                <div class="input-group">
+                                    <button class="btn btn-outline-secondary" @click="decrementQty()" type="button">
+                                        <i class="bi bi-dash"></i>
+                                    </button>
+                                    <input type="number" step="any" min="0.0001" x-model.number="qty"
+                                        class="form-control text-center font-monospace fw-semibold">
+                                    <button class="btn btn-outline-secondary" @click="incrementQty()" type="button">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="d-flex justify-content-between align-items-baseline px-1">
+                                    <span class="small text-secondary text-uppercase fw-semibold">Margin</span>
+                                    <span class="font-monospace fw-bold fs-5" x-text="formatUsd(requiredMargin)"></span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-baseline px-1 mt-1">
+                                    <span class="small text-secondary text-uppercase fw-semibold">Notional</span>
+                                    <span class="font-monospace small" x-text="formatUsd(requiredMargin * 10)"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <button
+                                    class="btn btn-buy w-100 py-3 d-flex align-items-center justify-content-center gap-2"
+                                    @click="openPosition('BUY')" type="button">
+                                    <i class="bi bi-arrow-up-right-circle-fill fs-4"></i>
+                                    <div class="text-start">
+                                        <div class="fw-bold lh-1">BUY</div>
+                                        <small class="opacity-75">Long</small>
+                                    </div>
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button
+                                    class="btn btn-sell w-100 py-3 d-flex align-items-center justify-content-center gap-2"
+                                    @click="openPosition('SELL')" type="button">
+                                    <i class="bi bi-arrow-down-right-circle-fill fs-4"></i>
+                                    <div class="text-start">
+                                        <div class="fw-bold lh-1">SELL</div>
+                                        <small class="opacity-75">Short</small>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info mt-3 mb-0 py-2 small d-flex align-items-center gap-2"
+                            x-show="tradeNote" x-cloak>
+                            <i class="bi bi-info-circle-fill"></i>
+                            <span x-text="tradeNote"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- POSITIONS -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold"><i class="bi bi-briefcase me-1"></i> Posisi Terbuka</span>
+                        <button class="btn btn-sm btn-outline-danger" @click="resetDesk()" type="button">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                        </button>
+                    </div>
+
+                    <template x-if="positions.length === 0">
+                        <div class="card-body text-center text-secondary py-4">
+                            <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                            <div class="small">Belum ada posisi. Eksekusi order di atas untuk mulai.</div>
+                        </div>
                     </template>
-                </div>
-            </div>
 
-            <div class="pair-list">
-                <template x-for="item in filteredPairs" :key="item.pair">
-                    <button class="pair-row" :class="{ selected: activePair === item.pair }"
-                        @click="selectPair(item.pair)" type="button">
-                        <div class="pair-row-head">
-                            <span class="pair-code" x-text="item.pair"></span>
-                            <span class="pair-group" x-text="item.group"></span>
-                        </div>
-                        <div class="pair-row-label" x-text="item.label"></div>
-                        <div class="pair-row-rate">
-                            <span class="rate mono" x-text="formatRate(item, item.ask)"></span>
-                            <span class="change" :class="item.changePips >= 0 ? 'is-up' : 'is-down'"
-                                x-text="`${item.changePips >= 0 ? '▲' : '▼'} ${Math.abs(item.changePips).toFixed(1)}`"></span>
-                        </div>
-                    </button>
-                </template>
-            </div>
-        </section>
+                    <div class="table-responsive" x-show="positions.length > 0" x-cloak>
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr class="small text-uppercase">
+                                    <th>Instrumen</th>
+                                    <th>Side</th>
+                                    <th class="text-end">Qty</th>
+                                    <th class="text-end">Entry</th>
+                                    <th class="text-end">P&amp;L</th>
+                                    <th class="text-end"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template x-for="pos in positions" :key="pos.id">
+                                    <tr>
+                                        <td class="font-monospace fw-semibold" x-text="pos.symbol"></td>
+                                        <td>
+                                            <span class="badge font-monospace"
+                                                :class="pos.side === 'BUY' ? 'text-bg-success' : 'text-bg-danger'"
+                                                x-text="pos.side"></span>
+                                        </td>
+                                        <td class="text-end font-monospace" x-text="pos.qty"></td>
+                                        <td class="text-end font-monospace" x-text="pos.entry.toFixed(4)"></td>
+                                        <td class="text-end font-monospace fw-bold"
+                                            :class="calcPnl(pos) >= 0 ? 'text-success' : 'text-danger'"
+                                            x-text="`${calcPnl(pos) >= 0 ? '+' : ''}${formatUsd(calcPnl(pos))}`"></td>
+                                        <td class="text-end">
+                                            <button class="btn btn-sm btn-outline-secondary"
+                                                @click="closePosition(pos.id)" type="button">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
 
-        <section class="desk-panel">
-            <div class="active-pair-head">
-                <div class="active-pair-code">
-                    <span class="mono glow" x-text="currentPair.pair"></span>
-                    <span class="active-pair-label" x-text="currentPair.label"></span>
-                </div>
-                <div class="bidask">
-                    <div class="bidask-cell">
-                        <span class="label">BID</span>
-                        <span class="value mono" x-text="formatRate(currentPair, currentPair.bid)"></span>
-                    </div>
-                    <div class="bidask-cell">
-                        <span class="label">ASK</span>
-                        <span class="value mono" x-text="formatRate(currentPair, currentPair.ask)"></span>
-                    </div>
-                    <div class="bidask-cell">
-                        <span class="label">SPREAD</span>
-                        <span class="value mono" x-text="`${currentPair.spreadPips}`"></span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="chart-wrap">
-                <div class="chart-head">
-                    <span>▸ TICK CURVE</span>
-                    <span class="text-dim"
-                        x-text="`PIP ${currentPair.pipSize} · OPEN ${formatRate(currentPair, currentPair.openMid)}`"></span>
-                </div>
-                <svg viewBox="0 0 500 140" class="chart-svg" preserveAspectRatio="none">
-                    <line x1="0" y1="35" x2="500" y2="35" class="chart-grid" />
-                    <line x1="0" y1="70" x2="500" y2="70" class="chart-grid" />
-                    <line x1="0" y1="105" x2="500" y2="105" class="chart-grid" />
-                    <line x1="100" y1="0" x2="100" y2="140" class="chart-grid" />
-                    <line x1="200" y1="0" x2="200" y2="140" class="chart-grid" />
-                    <line x1="300" y1="0" x2="300" y2="140" class="chart-grid" />
-                    <line x1="400" y1="0" x2="400" y2="140" class="chart-grid" />
-                    <defs>
-                        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%"
-                                :style="`stop-color: ${currentPair.changePips >= 0 ? 'var(--up)' : 'var(--down)'}; stop-opacity: 0.25`" />
-                            <stop offset="100%"
-                                :style="`stop-color: ${currentPair.changePips >= 0 ? 'var(--up)' : 'var(--down)'}; stop-opacity: 0`" />
-                        </linearGradient>
-                    </defs>
-                    <polygon :points="areaPoints" fill="url(#areaGrad)" />
-                    <line x1="0" :y1="openLineY" x2="500" :y2="openLineY" class="chart-open" />
-                    <polyline fill="none"
-                        :style="`stroke: ${currentPair.changePips >= 0 ? 'var(--up)' : 'var(--down)'}`"
-                        stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" :points="linePoints" />
-                </svg>
-            </div>
-
-            <div class="ticket">
-                <div class="ticket-head">
-                    <span>▸ EXECUTION TICKET</span>
-                    <span x-text="`PIP VALUE $${estimatedPipValue.toFixed(2)}`"></span>
-                </div>
-                <div class="ticket-body">
-                    <div class="lot-control">
-                        <label for="lot-input">LOT SIZE</label>
-                        <div class="lot-input">
-                            <button class="lot-btn" type="button"
-                                @click="lotSize = Math.max(0.01, Number((lotSize - 0.05).toFixed(2)))">−</button>
-                            <input id="lot-input" type="number" min="0.01" max="10" step="0.01" x-model.number="lotSize"
-                                class="lot-field mono">
-                            <button class="lot-btn" type="button"
-                                @click="lotSize = Math.min(10, Number((lotSize + 0.05).toFixed(2)))">+</button>
-                        </div>
-                    </div>
-                    <div class="margin-readout">
-                        <span class="label">MARGIN</span>
-                        <span class="value mono" x-text="formatUsd(requiredMargin)"></span>
-                    </div>
-                </div>
-                <div class="trade-buttons">
-                    <button @click="openPosition('BUY')" class="btn-trade btn-buy" type="button">
-                        <span class="btn-trade-label">BUY</span>
-                        <span class="btn-trade-sub">LONG ↗</span>
-                    </button>
-                    <button @click="openPosition('SELL')" class="btn-trade btn-sell" type="button">
-                        <span class="btn-trade-label">SELL</span>
-                        <span class="btn-trade-sub">SHORT ↘</span>
-                    </button>
-                </div>
-                <div class="trade-note mono" x-show="tradeNote" x-text="tradeNote"></div>
-            </div>
-
-            <div class="positions">
-                <div class="positions-head">
-                    <span x-text="`▸ OPEN POSITIONS (${positions.length})`"></span>
-                    <button @click="resetDesk()" class="btn-link" type="button">RESET</button>
-                </div>
-                <template x-if="positions.length === 0">
-                    <div class="positions-empty mono">// no open positions. execute a ticket above.</div>
-                </template>
-                <template x-for="pos in positions" :key="pos.id">
-                    <div class="pos-row">
-                        <div class="pos-info">
-                            <div class="pos-side" :class="pos.side === 'BUY' ? 'is-up' : 'is-down'" x-text="pos.side">
-                            </div>
-                            <div class="pos-pair mono" x-text="`${pos.pair} · ${pos.lot.toFixed(2)} lot`"></div>
-                            <div class="pos-entry mono text-dim" x-text="`ENTRY ${pos.entryPrice}`"></div>
-                        </div>
-                        <div class="pos-pnl">
-                            <div class="pnl mono" :class="calcPositionPnl(pos) >= 0 ? 'is-up' : 'is-down'"
-                                x-text="`${calcPositionPnl(pos) >= 0 ? '+' : ''}${formatUsd(calcPositionPnl(pos))}`">
-                            </div>
-                            <button @click="closePosition(pos.id)" class="btn-close mono" type="button">CLOSE ✕</button>
-                        </div>
-                    </div>
-                </template>
-            </div>
-        </section>
+            </section>
+        </div>
     </main>
 
-    <footer class="footer">
-        <div class="footer-grid">
-            <div>
-                <div class="footer-label">PUBLIKASI</div>
-                <div class="footer-value">CRYPTO // DESK</div>
-            </div>
-            <div>
-                <div class="footer-label">KLASIFIKASI</div>
-                <div class="footer-value">EDUKASI · SIMULASI</div>
-            </div>
-            <div>
-                <div class="footer-label">STACK</div>
-                <div class="footer-value">ALPINE.JS · VANILLA</div>
-            </div>
-            <div>
-                <div class="footer-label">EDISI</div>
-                <div class="footer-value" x-text="dateStr"></div>
-            </div>
-        </div>
-        <div class="footer-bottom mono">
-            <span>© MMXXIV · CRYPTO SIMULATOR · BUKAN SARAN INVESTASI</span>
-            <span>▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮</span>
+    <!-- FOOTER -->
+    <footer class="border-top py-3 mt-4">
+        <div
+            class="container-xxl d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-secondary">
+            <span>© <span x-text="dateStr"></span> Market Desk · Simulasi edukasi, bukan saran investasi</span>
+            <span class="font-monospace">BOOTSTRAP 5 · ALPINE.JS</span>
         </div>
     </footer>
 
